@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Overview — Hermes Observatory{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-weight: 700; letter-spacing: -0.02em;">Overview</h1>
+
+<!-- Stats cards -->
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">Total Sessions</div>
+        <div class="card-value">{{ "{:,}".format(overview.total_sessions) }}</div>
+        <div class="card-sub">{{ overview.today_sessions }} today</div>
+    </div>
+    <div class="card">
+        <div class="card-header">Total Messages</div>
+        <div class="card-value">{{ "{:,}".format(overview.total_messages) }}</div>
+        <div class="card-sub">{{ "{:,}".format(overview.total_tool_calls) }} tool calls</div>
+    </div>
+    <div class="card">
+        <div class="card-header">Total Cost</div>
+        <div class="card-value" style="color: var(--green);">${{ "%.4f"|format(overview.total_cost) }}</div>
+        <div class="card-sub">${{ "%.4f"|format(overview.today_cost) }} today</div>
+    </div>
+    <div class="card">
+        <div class="card-header">API Calls</div>
+        <div class="card-value">{{ "{:,}".format(overview.total_api_calls) }}</div>
+        <div class="card-sub">{{ "{:,}".format(overview.total_input_tokens) }} input tokens</div>
+    </div>
+</div>
+
+<!-- Cost by model -->
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Cost by Model</div>
+        {% if cost_by_model %}
+        <div class="bar-chart">
+            {% set max_cost = cost_by_model[0].cost if cost_by_model and cost_by_model[0].cost else 1 %}
+            {% for m in cost_by_model[:8] %}
+            <div class="bar-row">
+                <div class="bar-label">{{ m.model.split('/')[-1] if '/' in m.model else m.model }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ ((m.cost or 0) / max_cost * 100) if max_cost > 0 else 0 }}%; background: var(--accent);"></div>
+                </div>
+                <div class="bar-value">${{ "%.4f"|format(m.cost or 0) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No cost data</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">Activity by Hour</div>
+        {% if hourly %}
+        <div class="bar-chart">
+            {% set max_sessions = hourly|selectattr('sessions')|map(attribute='sessions')|max if hourly else 1 %}
+            {% for h in hourly %}
+            <div class="bar-row">
+                <div class="bar-label">{{ "%02d:00"|format(h.hour) }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ (h.sessions / max_sessions * 100) if max_sessions > 0 else 0 }}%; background: var(--teal);"></div>
+                </div>
+                <div class="bar-value">{{ h.sessions }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No activity data</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent cost by day -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">Daily Cost (Last 30 Days)</div>
+    {% if cost_by_day %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sessions</th>
+                <th>Messages</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in cost_by_day[:14] %}
+            <tr>
+                <td>{{ d.day }}</td>
+                <td>{{ d.sessions }}</td>
+                <td>{{ "{:,}".format(d.messages or 0) }}</td>
+                <td style="color: var(--green);">${{ "%.4f"|format(d.cost or 0) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No daily data</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Hermes Observatory
+After=network.target
+
+[Service]
+Type=simple
+User=exedev
+Group=exedev
+WorkingDirectory=/home/exedev/hermes-observatory
+Environment=HOME=/home/exedev
+Environment=VIRTUAL_ENV=/home/exedev/hermes-observatory/venv
+Environment=PATH=/home/exedev/hermes-observatory/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/exedev/hermes-observatory/venv/bin/python run.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

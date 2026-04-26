@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Session {{ session.id[:12] }} — Hermes Observatory{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="/sessions" style="color: var(--text-dim); font-size: 0.85rem;">← Back to Sessions</a>
+</div>
+
+<!-- Session header -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1 style="font-weight: 700; margin-bottom: 0.5rem;">{{ session.title or session.id }}</h1>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="tag tag-source">{{ session.source or 'unknown' }}</span>
+                <span class="tag tag-model">{{ (session.model or 'unknown').split('/')[-1] }}</span>
+                {% if session.estimated_cost_usd %}
+                <span class="tag tag-cost">${{ "%.4f"|format(session.estimated_cost_usd) }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div style="text-align: right; color: var(--text-dim); font-size: 0.85rem;">
+            <div>{{ session.message_count or 0 }} messages</div>
+            <div>{{ session.tool_call_count or 0 }} tool calls</div>
+            <div>{{ "{:,}".format(session.input_tokens or 0) }} input tokens</div>
+        </div>
+    </div>
+</div>
+
+<!-- Messages -->
+<div class="card">
+    <div class="card-header">Conversation</div>
+    {% for msg in messages %}
+    <div class="msg msg-{{ msg.role }}">
+        <div style="font-weight: 600; margin-bottom: 0.25rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+            {{ msg.role }}
+            {% if msg.tool_name %}
+            <span style="color: var(--purple);">· {{ msg.tool_name }}</span>
+            {% endif %}
+        </div>
+        <div style="white-space: pre-wrap; word-break: break-word;">{{ msg.content or '' }}</div>
+        {% if msg.reasoning %}
+        <details style="margin-top: 0.5rem;">
+            <summary style="color: var(--text-dim); font-size: 0.8rem; cursor: pointer;">Reasoning</summary>
+            <div style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.25rem; white-space: pre-wrap;">{{ msg.reasoning }}</div>
+        </details>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

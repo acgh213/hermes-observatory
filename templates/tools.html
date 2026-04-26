@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tools — Hermes Observatory{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-weight: 700;">Tool Usage</h1>
+
+<div class="card">
+    {% if usage %}
+    <div class="bar-chart">
+        {% set max_uses = usage[0].uses if usage else 1 %}
+        {% for t in usage %}
+        <div class="bar-row">
+            <div class="bar-label">{{ t.tool_name }}</div>
+            <div class="bar-track">
+                <div class="bar-fill" style="width: {{ (t.uses / max_uses * 100) if max_uses > 0 else 0 }}%; background: var(--purple);"></div>
+            </div>
+            <div class="bar-value">{{ "{:,}".format(t.uses) }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <table style="margin-top: 2rem;">
+        <thead>
+            <tr>
+                <th>Tool</th>
+                <th>Uses</th>
+                <th>% of Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total_uses = usage|map(attribute='uses')|sum %}
+            {% for t in usage %}
+            <tr>
+                <td style="font-family: monospace;">{{ t.tool_name }}</td>
+                <td>{{ "{:,}".format(t.uses) }}</td>
+                <td>{{ "%.1f"|format(t.uses / total_uses * 100 if total_uses > 0 else 0) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <div class="empty-icon">🔧</div>
+        <div>No tool usage data</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

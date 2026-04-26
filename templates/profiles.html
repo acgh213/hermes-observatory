@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Profiles — Hermes Observatory{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-weight: 700;">Hermes Profiles</h1>
+
+{% if profiles %}
+<div class="grid grid-2">
+    {% for p in profiles %}
+    <div class="profile-card">
+        <div class="profile-name">{{ p.name }}</div>
+        <div class="profile-model">
+            {% if p.model %}
+            <span class="tag tag-model">{{ p.model }}</span>
+            {% else %}
+            <span style="color: var(--text-muted);">no model set</span>
+            {% endif %}
+            <span style="color: var(--text-dim); margin-left: 0.5rem;">{{ p.sessions }} sessions</span>
+        </div>
+        {% if p.soul %}
+        <div class="profile-soul">{{ p.soul[:500] }}</div>
+        {% else %}
+        <div style="color: var(--text-muted); font-size: 0.85rem;">No SOUL.md</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">👤</div>
+    <div>No profiles found</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Costs — Hermes Observatory{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-weight: 700;">Costs</h1>
+
+<div class="grid grid-2">
+    <!-- By Model -->
+    <div class="card">
+        <div class="card-header">Cost by Model</div>
+        {% if by_model %}
+        <div class="bar-chart">
+            {% set max_cost = [] %}
+            {% for m in by_model %}{% if m.cost and m.cost > (max_cost[0] if max_cost else 0) %}{% if max_cost %}{% set _ = max_cost.pop() %}{% endif %}{% set _ = max_cost.append(m.cost) %}{% endif %}{% endfor %}
+            {% set mc = max_cost[0] if max_cost else 1 %}
+            {% for m in by_model %}
+            <div class="bar-row">
+                <div class="bar-label">{{ (m.model or 'unknown').split('/')[-1] }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ ((m.cost or 0) / mc * 100) if mc > 0 else 0 }}%; background: var(--accent);"></div>
+                </div>
+                <div class="bar-value">${{ "%.4f"|format(m.cost or 0) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No data</div>
+        {% endif %}
+    </div>
+
+    <!-- By Source -->
+    <div class="card">
+        <div class="card-header">Cost by Platform</div>
+        {% if by_source %}
+        <div class="bar-chart">
+            {% set max_cost_s = [] %}
+            {% for s in by_source %}{% if s.cost and s.cost > (max_cost_s[0] if max_cost_s else 0) %}{% if max_cost_s %}{% set _ = max_cost_s.pop() %}{% endif %}{% set _ = max_cost_s.append(s.cost) %}{% endif %}{% endfor %}
+            {% set ms = max_cost_s[0] if max_cost_s else 1 %}
+            {% for s in by_source %}
+            <div class="bar-row">
+                <div class="bar-label">{{ s.source or 'unknown' }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ ((s.cost or 0) / ms * 100) if ms > 0 else 0 }}%; background: var(--blue);"></div>
+                </div>
+                <div class="bar-value">${{ "%.4f"|format(s.cost or 0) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No data</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Detailed table -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">Model Breakdown</div>
+    {% if by_model %}
+    <table>
+        <thead>
+            <tr>
+                <th>Model</th>
+                <th>Sessions</th>
+                <th>Messages</th>
+                <th>Tool Calls</th>
+                <th>Input Tokens</th>
+                <th>Output Tokens</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in by_model %}
+            <tr>
+                <td><span class="tag tag-model">{{ m.model or 'unknown' }}</span></td>
+                <td>{{ m.sessions or 0 }}</td>
+                <td>{{ "{:,}".format(m.messages or 0) }}</td>
+                <td>{{ "{:,}".format(m.tool_calls or 0) }}</td>
+                <td>{{ "{:,}".format(m.input_tokens or 0) }}</td>
+                <td>{{ "{:,}".format(m.output_tokens or 0) }}</td>
+                <td style="color: var(--green);">${{ "%.4f"|format(m.cost or 0) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No data</div>
+    {% endif %}
+</div>
+
+<!-- Daily trend -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">Daily Cost Trend</div>
+    {% if by_day %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sessions</th>
+                <th>Messages</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in by_day %}
+            <tr>
+                <td>{{ d.day }}</td>
+                <td>{{ d.sessions or 0 }}</td>
+                <td>{{ "{:,}".format(d.messages or 0) }}</td>
+                <td style="color: var(--green);">${{ "%.4f"|format(d.cost or 0) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No data</div>
+    {% endif %}
+</div>
+{% endblock %}
